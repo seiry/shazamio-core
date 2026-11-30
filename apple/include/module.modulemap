@@ -1,0 +1,4 @@
+module ShazamSignature {
+    header "shazam_signature.h"
+    export *
+}

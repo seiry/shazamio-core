@@ -1,22 +1,41 @@
+#[cfg(feature = "python")]
 mod errors;
 mod fingerprinting;
+#[cfg(feature = "ffi")]
+pub mod ffi;
+#[cfg(feature = "python")]
 mod params;
+#[cfg(feature = "python")]
 mod response;
+#[cfg(feature = "python")]
 mod utils;
 
+#[cfg(feature = "python")]
 use crate::errors::SignatureError;
+#[cfg(feature = "python")]
 use crate::params::{SearchParams, SegmentSeconds};
+#[cfg(feature = "python")]
 use crate::response::{Signature, SignatureSong};
+#[cfg(feature = "python")]
 use crate::utils::get_python_future;
+#[cfg(feature = "python")]
 use crate::utils::signature_response;
+#[cfg(feature = "python")]
 use fingerprinting::algorithm::{fingerprint_bytes, fingerprint_file};
+#[cfg(feature = "python")]
 use log::{debug, info, LevelFilter};
+#[cfg(feature = "python")]
 use pyo3::exceptions::PyRuntimeError;
+#[cfg(feature = "python")]
 use pyo3::prelude::*;
+#[cfg(feature = "python")]
 use pyo3::types::PyModule;
+#[cfg(feature = "python")]
 use pyo3::{pyclass, pymethods, pymodule, Bound, Py, PyAny, PyErr, PyResult, Python};
+#[cfg(feature = "python")]
 use std::path::PathBuf;
 
+#[cfg(feature = "python")]
 #[pymodule]
 fn shazamio_core(m: &Bound<'_, PyModule>) -> PyResult<()> {
     // The probe logs `probe reached EOF at <n> bytes` at error level for every stream it
@@ -43,12 +62,14 @@ fn shazamio_core(m: &Bound<'_, PyModule>) -> PyResult<()> {
     Ok(())
 }
 
+#[cfg(feature = "python")]
 #[derive(Clone)]
 #[pyclass(from_py_object, module = "shazamio_core")]
 struct Recognizer {
     segment_duration_seconds: u32,
 }
 
+#[cfg(feature = "python")]
 #[pymethods]
 impl Recognizer {
     #[new]
@@ -167,6 +188,7 @@ impl Recognizer {
     }
 }
 
+#[cfg(feature = "python")]
 #[cfg(test)]
 mod tests {
     use super::*;

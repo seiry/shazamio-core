@@ -1,10 +1,14 @@
+#[cfg(feature = "decode")]
 use crate::fingerprinting::decode::MonoDecoder;
+#[cfg(feature = "decode")]
 use crate::fingerprinting::resample::Resampling;
 use crate::fingerprinting::signature_format::{Fingerprint, FrequencyBand, FrequencyPeak};
 use chfft::RFft1D;
 use std::collections::HashMap;
+#[cfg(feature = "decode")]
 use std::error::Error;
 use std::f64::consts::PI;
+#[cfg(feature = "decode")]
 use std::path::Path;
 
 // The rate every entry point resamples to before fingerprinting, and the rate the
@@ -13,6 +17,7 @@ pub(crate) const SAMPLE_RATE_HZ: u32 = 16000;
 
 // What SongRec takes from the middle of a file, the reference this crate follows.
 //  https://github.com/marin-m/SongRec/blob/eaa3ea3e1ce4da90e71881f9853564937db518a7/src/core/fingerprinting/algorithm.rs#L101-L107
+#[cfg(feature = "decode")]
 pub(crate) const DEFAULT_SEGMENT_SECONDS: u32 = 12;
 
 const FRAME_LENGTH: usize = 2048;
@@ -221,6 +226,7 @@ fn refine_bin(bin: usize, below: f32, peak: f32, above: f32) -> u16 {
 
 // Decoded, mixed down and resampled a packet at a time, so nothing longer than one
 //  packet of the source is ever held beside the 16 kHz result.
+#[cfg(feature = "decode")]
 fn pcm_samples(mut decoder: MonoDecoder) -> Result<Vec<i16>, Box<dyn Error>> {
     let mut resampling = Resampling::new(decoder.spec().rate())?;
     let mut mono_frames = Vec::new();
@@ -234,6 +240,7 @@ fn pcm_samples(mut decoder: MonoDecoder) -> Result<Vec<i16>, Box<dyn Error>> {
 
 // A file no longer than the requested segment is fingerprinted whole; a longer one
 //  is cut from its middle, where recognition odds are best.
+#[cfg(feature = "decode")]
 fn middle_segment(samples: &[i16], segment_duration_seconds: Option<u32>) -> &[i16] {
     let duration_seconds = segment_duration_seconds.unwrap_or(DEFAULT_SEGMENT_SECONDS);
 
@@ -253,6 +260,7 @@ fn middle_segment(samples: &[i16], segment_duration_seconds: Option<u32>) -> &[i
     &samples[middle - half_segment..middle + half_segment]
 }
 
+#[cfg(feature = "decode")]
 pub fn fingerprint_bytes(
     bytes: Vec<u8>,
     segment_duration_seconds: Option<u32>,
@@ -260,6 +268,7 @@ pub fn fingerprint_bytes(
     fingerprint_decoded(MonoDecoder::from_bytes(bytes)?, segment_duration_seconds)
 }
 
+#[cfg(feature = "decode")]
 pub fn fingerprint_file(
     file_path: &Path,
     segment_duration_seconds: Option<u32>,
@@ -269,6 +278,7 @@ pub fn fingerprint_file(
     fingerprint_decoded(MonoDecoder::from_file(file_path)?, segment_duration_seconds)
 }
 
+#[cfg(feature = "decode")]
 fn fingerprint_decoded(
     decoder: MonoDecoder,
     segment_duration_seconds: Option<u32>,
@@ -296,7 +306,7 @@ pub fn fingerprint_samples(samples: &[i16]) -> Fingerprint {
     }
 }
 
-#[cfg(test)]
+#[cfg(all(test, feature = "decode"))]
 mod tests {
     use super::*;
     use crate::fingerprinting::{probe_path, DATA_DIRECTORY};

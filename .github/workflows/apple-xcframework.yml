@@ -1,0 +1,41 @@
+name: Apple XCFramework
+
+on:
+  push:
+    tags: ["apple-v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  xcframework:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Add Apple targets
+        run: rustup target add aarch64-apple-ios aarch64-apple-ios-sim x86_64-apple-ios aarch64-apple-darwin x86_64-apple-darwin
+
+      - name: Test the fingerprinting without Python
+        run: cargo test --no-default-features --features ffi
+
+      - name: Build the XCFramework
+        run: apple/build-xcframework.sh
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ShazamSignature.xcframework
+          path: target/apple/ShazamSignature.xcframework.zip*
+
+      - name: Publish the release
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" \
+            target/apple/ShazamSignature.xcframework.zip \
+            target/apple/ShazamSignature.xcframework.zip.checksum \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "$GITHUB_REF_NAME" \
+            --notes "ShazamSignature.xcframework for iOS, the iOS simulator and macOS. SwiftPM checksum: $(cat target/apple/ShazamSignature.xcframework.zip.checksum)"
